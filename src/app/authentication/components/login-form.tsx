@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
  
 
 const loginSchema = z.object({
@@ -29,7 +31,7 @@ const loginSchema = z.object({
   password: z
     .string()
     .trim()
-    .min(8, { message: "A senha deve ter pelo menos 8 caracteres" }),
+     
 });
 
 const LoginForm = () => {
@@ -43,7 +45,21 @@ const LoginForm = () => {
   });
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
-    
+    await authClient.signIn.email({
+         email: values.email,
+         password: values.password,
+         callbackURL: "/dashboard",
+         },
+         {
+            onSuccess: () => {
+                 toast.success("Logado com sucesso.");
+                router.push("/dashboard");
+               
+            },
+            onError: (ctx) => {
+                toast.error("E-mail ou senha inválidos.");
+            }
+         })
     
   }
 
