@@ -19,6 +19,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
  
 
 const registerSchema = z.object({
@@ -58,10 +59,10 @@ async function onSubmit(values: z.infer<typeof registerSchema>) {
         },
         onError: (ctx) => {
           if (ctx.error.code === "USER_ALREADY_EXISTS") {
-            
-            return;
+            toast.error("Este e-mail já está em uso.");
+            return  ;
           }
-         
+         toast.error("Erro ao criar conta.");
         },
       },
     );
