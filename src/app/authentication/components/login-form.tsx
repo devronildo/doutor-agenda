@@ -1,5 +1,5 @@
 
-
+"use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -44,29 +44,27 @@ const LoginForm = () => {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof loginSchema>) {
-    await authClient.signIn.email({
-         email: values.email,
-         password: values.password,
-         callbackURL: "/dashboard",
-         },
-         {
-            onSuccess: () => {
-                 toast.success("Logado com sucesso.");
-                router.push("/dashboard");
-               
-            },
-            onError: (ctx) => {
-                toast.error("E-mail ou senha inválidos.");
-            }
-         })
-    
-  }
+const handleSubmit = async (values: z.infer<typeof loginSchema>) => {
+    await authClient.signIn.email(
+      {
+        email: values.email,
+        password: values.password,
+      },
+      {
+        onSuccess: () => {
+          router.push("/dashboard");
+        },
+        onError: () => {
+          toast.error("E-mail ou senha inválidos.");
+        },
+      },
+    );
+  };
 
   return (
     <Card>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
           <CardHeader>
             <CardTitle>Login</CardTitle>
             <CardDescription>Faça login para continuar.</CardDescription>
